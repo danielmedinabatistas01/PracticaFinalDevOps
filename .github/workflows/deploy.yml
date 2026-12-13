@@ -5,43 +5,45 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
-  build-test-publish-deploy:
+  build-test-publish:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Descargar el codigo del repositorio
       - name: Descargar codigo
         uses: actions/checkout@v4
 
+      # 2. Instalar .NET 10
       - name: Instalar .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
+      # 3. Restaurar dependencias
       - name: Restaurar dependencias
         run: dotnet restore ./HolaMundoDocker.Tests/HolaMundoDocker.Tests.csproj
 
+      # 4. Ejecutar pruebas unitarias
       - name: Ejecutar pruebas unitarias
         run: dotnet test ./HolaMundoDocker.Tests/HolaMundoDocker.Tests.csproj --configuration Release --no-restore
 
+      # 5. Iniciar sesion en Docker Hub
       - name: Iniciar sesion en Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # 6. Construir y publicar imagen Docker
       - name: Construir y publicar imagen Docker
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            dmedina09/docker-csharp:1.0
-            dmedina09/docker-csharp:latest
-
-      - name: Desplegar en Render
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
+            dmedina09/practica-final-devops:1.0
+            dmedina09/practica-final-devops:latest
