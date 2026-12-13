@@ -47,3 +47,11 @@ jobs:
           tags: |
             dmedina09/practica-final-devops:1.0
             dmedina09/practica-final-devops:latest
+
+      # 7. Desplegar aplicacion en Render
+      - name: Desplegar en Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          curl --fail --silent --show-error \
+            -X POST "$RENDER_DEPLOY_HOOK_URL"
